@@ -1,7 +1,6 @@
-/// Each `bind` method writes each value of a sequence to one field of the
-/// state. It returns when the sequence finishes or the task is cancelled.
+/// Binds sequence values to state fields on the main actor.
 ///
-/// Each call waits for its sequence, so put two or more calls in a task group:
+/// Each call waits for its sequence. Use a task group to bind multiple sequences concurrently:
 ///
 /// ```swift
 /// func observe() async {
@@ -15,6 +14,7 @@
 /// ```
 extension ViewModel {
 
+    /// Writes each stream value to the state field until the stream finishes or the task is cancelled.
     public func bind<Value: Sendable>(
         _ stream: AsyncStream<Value>,
         to keyPath: WritableKeyPath<State, Value> & Sendable
@@ -24,8 +24,9 @@ extension ViewModel {
         }
     }
 
-    /// If the stream fails, the method throws the error. The values before
-    /// the error stay in the state.
+    /// Writes each stream value to the state field until completion, cancellation, or failure.
+    ///
+    /// If the stream fails, throws its error and keeps the last state value.
     public func bind<Value: Sendable>(
         _ stream: AsyncThrowingStream<Value, any Error>,
         to keyPath: WritableKeyPath<State, Value> & Sendable
@@ -35,9 +36,10 @@ extension ViewModel {
         }
     }
 
-    /// Binds any sequence, such as `Observations`. The method throws only
-    /// the failure type of the sequence, so a sequence that cannot fail
-    /// needs no `try`.
+    /// Writes each sequence value to the state field and propagates sequence errors.
+    ///
+    /// A sequence with failure type `Never` needs no `try`.
+    /// The sequence must respond to cancellation for this call to stop when its task is cancelled.
     @available(iOS 18.0, macOS 15.0, *)
     public func bind<Sequence: AsyncSequence & Sendable>(
         _ sequence: Sequence,

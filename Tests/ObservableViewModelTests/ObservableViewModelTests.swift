@@ -23,7 +23,6 @@ final class Greeter: Greeting {
     func callAsFunction() -> String { "hello" }
 }
 
-// Registration is plain Factory. See docs/adr/0005.
 extension Container {
     var greeter: Factory<any Greeting> { self { Greeter() }.scope(.cached) }
 }
@@ -65,8 +64,7 @@ func initialStateCanBeSuppliedByTheView() async throws {
 func theProtocolRegistrationLetsATestSwapTheDependency() async throws {
     @DomainActor final class Quiet: Greeting { func callAsFunction() -> String { "shh" } }
     Container.shared.greeter.register { Quiet() }
-    // `.all` clears the scope cache too. A plain reset leaves the cached
-    // mock in place for the next test.
+    // Use `.all` to clear cached mocks as well as registrations.
     defer { Container.shared.greeter.reset(.all) }
 
     let viewModel = CounterViewModel()
