@@ -1,11 +1,8 @@
 /// The default actor for view model behavior.
 ///
-/// Every view model in an app shares this one serial executor, so a view model
-/// method must not do slow synchronous work. It routes the work to a dependency
-/// that states its own actor. See docs/adr/0003.
-///
-/// To split view models across more than one executor, declare another global
-/// actor and write that attribute instead.
+/// View models marked `@ViewModelActor` share one serial executor.
+/// Route slow synchronous work to dependencies with their own isolation.
+/// To use another executor, declare a global actor and apply its attribute to the view model.
 @globalActor
 public actor ViewModelActor {
     public static let shared = ViewModelActor()

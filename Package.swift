@@ -17,6 +17,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/hmlongco/Factory.git", .upToNextMajor(from: "3.3.2")),
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "600.0.0" ..< "603.0.0"),
+        .package(url: "https://github.com/Archdoog/ObservationsKit.git", .upToNextMinor(from: "0.0.2")),
     ],
     targets: [
         .macro(
@@ -41,7 +42,10 @@ let package = Package(
             name: "ObservableViewModelTests",
             dependencies: [
                 "ObservableViewModel",
-                .product(name: "FactoryKit", package: "Factory")
+                .product(name: "FactoryKit", package: "Factory"),
+                .product(name: "FactoryTesting", package: "Factory"),
+                .product(name: "ObservationShim", package: "ObservationsKit"),
+                .product(name: "ObservationTesting", package: "ObservationsKit")
             ],
             swiftSettings: [
                 .defaultIsolation(nil)

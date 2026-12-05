@@ -1,16 +1,9 @@
 import SwiftSyntax
 import SwiftSyntaxMacros
 
-/// Writes the dependency properties, the initializer, and the conformance.
-///
-/// It writes nothing else. Everything it writes is code a developer can write
-/// by hand. See docs/adr/0004.
+/// Generates dependency properties, an initializer, and `ViewModel` conformance.
 public struct ObservableViewModelMacro {
 
-    /// Reads the property names out of the key path arguments.
-    ///
-    /// `\.someUseCase` gives `someUseCase`. The macro never learns the type,
-    /// so the generated property takes its type by inference. See docs/adr/0002.
     static func dependencyNames(of node: AttributeSyntax) throws -> [String] {
         guard let arguments = node.arguments?.as(LabeledExprListSyntax.self) else { return [] }
         return try arguments.map { argument in
@@ -27,16 +20,15 @@ public struct ObservableViewModelMacro {
         }
     }
 
-    /// Fails the build when the view model does not state what the macro reads.
     static func checkPreconditions(_ declaration: some DeclGroupSyntax) throws -> String {
         guard declaration.is(ClassDeclSyntax.self) else {
-            throw MacroError("@ObservableViewModel applies to a class.", id: "notAClass")
+            throw MacroError("@ObservableViewModel requires a class.", id: "notAClass")
         }
         guard declaration.statedActor != nil else {
             throw MacroError(
                 """
-                @ObservableViewModel needs an actor attribute on this class. \
-                Add @ViewModelActor, or another global actor.
+                @ObservableViewModel requires a global actor attribute on this class. \
+                Add @ViewModelActor or another global actor.
                 """,
                 id: "missingActor"
             )
@@ -44,9 +36,8 @@ public struct ObservableViewModelMacro {
         guard declaration.hasAttribute("Observable") else {
             throw MacroError(
                 """
-                @ObservableViewModel needs @Observable on this class. \
-                A macro cannot add it, because @Observable cannot see a \
-                property that a macro writes.
+                @ObservableViewModel requires @Observable on this class. \
+                Add @Observable explicitly so it can track the state property.
                 """,
                 id: "missingObservable"
             )
@@ -54,8 +45,8 @@ public struct ObservableViewModelMacro {
         guard let state = declaration.property(named: "state") else {
             throw MacroError(
                 """
-                @ObservableViewModel needs a state property that conforms to ViewState. 
-                Add @MainActor var state = MyState().
+                @ObservableViewModel requires a state property whose type conforms to ViewState.
+                Declare @MainActor var state: MyState without a default value.
                 """,
                 id: "missingState"
             )
@@ -69,9 +60,8 @@ public struct ObservableViewModelMacro {
                 id: "stateNotOnMain"
             )
         }
-        // A default value on `state` makes Swift synthesize an initializer
-        // that is isolated to both the class actor and the main actor, which
-        // does not compile. The macro writes the default instead.
+        // A state default produces conflicting actor isolation in Swift's synthesized initializer.
+        // The macro supplies the default through its generated initializer instead.
         guard state.bindings.allSatisfy({ $0.initializer == nil }) else {
             throw MacroError(
                 """
@@ -105,14 +95,14 @@ extension ObservableViewModelMacro: MemberMacro {
         guard declaration.declaredInitializers.isEmpty else {
             throw MacroError(
                 """
-                @ObservableViewModel writes the initializer, so this class \
-                must not declare one. To set up state, pass it in: \
-                MyViewModel(initialState: MyState(...)).
+                @ObservableViewModel generates the initializer. Remove the initializer from this class. \
+                Pass starting state through MyViewModel(initialState: MyState(...)).
                 """,
                 id: "declaredInitializer"
             )
         }
 
+        // Macro expansion cannot resolve dependency types, so generated properties use type inference.
         let dependencies = try dependencyNames(of: node).map { name in
             "private let \(raw: name) = Container.shared.\(raw: name)()" as DeclSyntax
         }

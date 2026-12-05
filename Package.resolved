@@ -1,5 +1,5 @@
 {
-  "originHash" : "1482a73bef0a69123253e3fe1fe313d9af08833586bf2e853abe0389c7b0e7a5",
+  "originHash" : "a312c761fa033f5b46e1548ce241ca5ad56ecd8ea450e05c43c5d942c640e920",
   "pins" : [
     {
       "identity" : "factory",
@@ -8,6 +8,42 @@
       "state" : {
         "revision" : "27717e148c0c1ed2998f687a8e98d9395d684abf",
         "version" : "3.3.2"
+      }
+    },
+    {
+      "identity" : "observationskit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Archdoog/ObservationsKit.git",
+      "state" : {
+        "revision" : "bf0cd16bc26bbace72c958607472794c4fa1431a",
+        "version" : "0.0.2"
+      }
+    },
+    {
+      "identity" : "swift-async-algorithms",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-async-algorithms.git",
+      "state" : {
+        "revision" : "13713a4ffdee8abd929f92568ee9462a46ae26e0",
+        "version" : "1.1.7"
+      }
+    },
+    {
+      "identity" : "swift-collections",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-collections.git",
+      "state" : {
+        "revision" : "1fafba0208bc3daf47ecd707fc41d2f40c4337e7",
+        "version" : "1.7.7"
+      }
+    },
+    {
+      "identity" : "swift-concurrency-extras",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/pointfreeco/swift-concurrency-extras.git",
+      "state" : {
+        "revision" : "8a4260f7373493435bd21194585c95b72bfdd401",
+        "version" : "1.4.3"
       }
     },
     {

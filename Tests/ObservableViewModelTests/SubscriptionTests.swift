@@ -53,7 +53,7 @@ final class Source {
     var value = 1
 }
 
-/// Waits until the condition is true, or gives up after many turns.
+/// Yields up to 10,000 times while the condition is false. Does not report a failure on exhaustion.
 @MainActor
 func waitUntil(_ condition: () -> Bool) async {
     for _ in 0 ..< 10_000 {
@@ -83,7 +83,6 @@ struct ObserveTests {
 
     @Test
     func aGenericCallerReachesTheOverride() async {
-        // The modifier sees only `some ViewModel`. This call takes the same path.
         func observe(_ viewModel: some ViewModel) async { await viewModel.observe() }
         let viewModel = TickViewModel()
 
